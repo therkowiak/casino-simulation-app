@@ -1,0 +1,81 @@
+﻿@{
+    Layout = "_CasinoLayout"; 
+}
+
+@* *@
+<style>
+    html, body, main, .container, .card-saucer {
+        font-family: 'Questrial', sans-serif !important;
+    }
+
+    .unauthenticated-box {
+        background: rgba(26, 11, 46, 0.8) !important;
+        border: 2px solid var(--neon-pink);
+        border-radius: 20px;
+        box-shadow: 0 0 30px rgba(255, 93, 247, 0.2);
+        padding: 40px;
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="card-saucer p-5 text-center animate-pop">
+        <h1 class="display-2 fw-bold mb-3">
+            <span class="text-neon-pink">CHOCOBO</span> 
+            <span class="text-neon-yellow">GOLDEN</span> 
+            <span class="text-neon-blue">CASINO</span>
+            <img src="~/images/logo.png" alt="Logo" onerror="this.style.display='none'"
+                        style="height: 250px; width: auto; margin-right: 15px; filter: drop-shadow(0 0 5px var(--neon-yellow));" />
+        </h1>
+        
+        <p class="lead mb-5 text-white-50" style="letter-spacing: 1px;">
+            
+        </p>
+
+        @if (!User.Identity?.IsAuthenticated ?? true)
+        {
+            @* SEKCJA DLA NIEZALOGOWANYCH *@
+            <div class="unauthenticated-box animate-pop">
+                <h3 class="text-white mb-4"></h3>
+                <div class="d-flex justify-content-center gap-4 flex-wrap">
+                    <a class="btn-saucer px-5 py-3 text-decoration-none" 
+                       asp-area="Identity" asp-page="/Account/Login">
+                        LOGOWANIE
+                    </a>
+                    <a class="btn btn-outline-light px-5 py-3 fw-bold" 
+                       style="border-radius: 50px; border: 2px solid var(--neon-blue); color: var(--neon-blue);"
+                       asp-area="Identity" asp-page="/Account/Register">
+                        ZAREJESTRUJ SIĘ
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            @* SEKCJA DLA ZALOGOWANYCH *@
+            <div class="py-4">
+                <h3 class="text-white mb-2">
+                    WITAJ PONOWNIE, <span class="text-neon-yellow">@User.Identity?.Name</span>!
+                </h3>
+                <p class="text-white-50 mb-5"></p>
+                
+                <div class="row g-4 justify-content-center">
+                    <div class="col-md-4">
+                        <a class="btn btn-outline-light w-100 py-3 fw-bold fs-5" 
+                           style="border: 2px solid var(--neon-blue); color: var(--neon-blue);"
+                           asp-controller="Game" asp-action="Dice">🎲 KOŚCI</a>
+                    </div>
+                    <div class="col-md-4">
+                        <a class="btn btn-outline-light w-100 py-3 fw-bold fs-5" 
+                           style="border: 2px solid var(--neon-pink); color: var(--neon-pink);"
+                           asp-controller="Game" asp-action="Slots">🎰 SLOTY</a>
+                    </div>
+                    <div class="col-md-4">
+                        <a class="btn btn-outline-light w-100 py-3 fw-bold fs-5" 
+                           style="border: 2px solid var(--neon-green); color: var(--neon-green);"
+                           asp-controller="Game" asp-action="Roulette">🛞 RULETKA</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

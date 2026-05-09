@@ -1,0 +1,39 @@
+@model CasinoApp.Models.Player
+@{
+    Layout = "_CasinoLayout";
+    ViewData["Title"] = "Dodaj Portfel Gracza";
+}
+
+<div class="container mt-5">
+    <div class="card-saucer p-5 animate-pop mx-auto" style="max-width: 600px;">
+        <h2 class="text-neon-blue fw-bold mb-4">@(User.IsInRole("Admin") ? "DODAJ NOWEGO GRACZA" : "AKTYWUJ PORTFEL")</h2>
+
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-4">
+                <label class="text-white-50 small text-uppercase">Nickname / Login</label>
+                @if (User.IsInRole("Admin"))
+                {
+                    @* Admin może wpisać cokolwiek *@
+                    <input asp-for="Nickname" class="form-control bg-black text-white border-info shadow-none" placeholder="Wpisz nick gracza..." />
+                }
+                else
+                {
+                    @* Zwykły gracz ma pole tylko do odczytu ze swoim nickiem *@
+                    <input asp-for="Nickname" class="form-control bg-dark text-white-50 border-secondary shadow-none" readonly />
+                }
+                <span asp-validation-for="Nickname" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label class="text-white-50 small text-uppercase">Saldo Początkowe (PLN)</label>
+                <input asp-for="Balance" class="form-control bg-black text-neon-green border-info shadow-none fw-bold" />
+                <span asp-validation-for="Balance" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn-saucer w-100 py-3 mb-3">ZATWIERDŹ I DODAJ</button>
+            <a asp-action="Index" asp-controller="Players" class="btn btn-link text-white-50 w-100 text-decoration-none small">« Powrót do listy</a>
+        </form>
+    </div>
+</div>

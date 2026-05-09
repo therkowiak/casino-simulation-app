@@ -1,0 +1,53 @@
+@model CasinoApp.Models.Player
+@{
+    Layout = "_CasinoLayout";
+    ViewData["Title"] = "Usuwanie Gracza";
+}
+
+<style>
+    
+    html, body, .container, main {
+        background-color: transparent !important;
+        font-family: 'Questrial', sans-serif !important;
+        color: white !important;
+    }
+
+    .delete-card {
+        background: rgba(26, 11, 46, 0.85) !important;
+        backdrop-filter: blur(15px);
+        border: 2px solid var(--neon-pink) !important;
+        border-radius: 20px;
+        box-shadow: 0 0 40px rgba(255, 93, 247, 0.2);
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="delete-card p-5 animate-pop mx-auto text-center" style="max-width: 600px;">
+        <h2 class="text-neon-pink fw-bold mb-4">POTWIERDŹ USUNIĘCIE</h2>
+        
+        <div class="mb-5">
+            <p class="h4 text-white-50">Czy na pewno chcesz na zawsze usunąć gracza:</p>
+            <h1 class="text-neon-yellow fw-bold" style="text-shadow: 0 0 15px var(--neon-yellow);">
+                @Model.Nickname
+            </h1>
+            <p class="text-white mt-2">ID GRACZA: #@Model.Id</p>
+        </div>
+
+        <form asp-action="Delete">
+            <input type="hidden" asp-for="Id" />
+            <div class="d-flex gap-3">
+                @* Przycisk potwierdzenia usunięcia *@
+                <button type="submit" class="btn btn-danger w-100 py-3 fw-bold" 
+                        style="background: var(--neon-pink); border: none; color: black; border-radius: 50px; font-size: 1.2rem;">
+                    USUŃ GRACZA
+                </button>
+                
+                @* Przycisk anulowania *@
+                <a asp-action="Index" class="btn btn-outline-light w-100 py-3 fw-bold" 
+                   style="border-radius: 50px; font-size: 1.2rem;">
+                    ANULUJ
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

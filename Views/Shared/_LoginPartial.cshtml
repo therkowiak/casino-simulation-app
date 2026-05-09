@@ -1,0 +1,31 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+<ul class="navbar-nav" style="font-family: 'Questrial', sans-serif !important;">
+@if (SignInManager.IsSignedIn(User))
+{
+    <li class="nav-item d-flex align-items-center">
+        @* Zmieniono <a> na <span>, aby wyłączyć klikanie i przejście do ustawień *@
+        <span class="nav-link text-white fw-bold me-2" style="font-size: 0.9rem; opacity: 1 !important; cursor: default;">
+            WITAJ, <span class="text-neon-blue" style="color: #5ee7ff !important; text-shadow: 0 0 10px rgba(94, 231, 255, 0.6);">@User.Identity?.Name</span>
+        </span>
+    </li>
+    <li class="nav-item">
+        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+            <button type="submit" class="nav-link btn btn-link text-neon-pink fw-bold" style="font-size: 0.9rem; text-decoration: none; text-transform: uppercase; border: none; opacity: 1 !important;">
+                WYLOGUJ
+            </button>
+        </form>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link text-neon-blue fw-bold text-uppercase" style="font-size: 0.9rem;" asp-area="Identity" asp-page="/Account/Register">REJESTRACJA</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link text-neon-pink fw-bold text-uppercase" style="font-size: 0.9rem;" asp-area="Identity" asp-page="/Account/Login">LOGOWANIE</a>
+    </li>
+}
+</ul>

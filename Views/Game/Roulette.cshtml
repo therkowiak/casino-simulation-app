@@ -1,0 +1,247 @@
+@{
+    Layout = "_CasinoLayout";
+    var mStr = TempData["Multiplier"]?.ToString();
+    double multiplier = 0;
+    if (!string.IsNullOrEmpty(mStr)) double.TryParse(mStr, out multiplier);
+    decimal balance = ViewBag.Balance ?? 0m;
+    int drawnNumber = TempData["DrawnNumber"] as int? ?? -1;
+}
+
+<style>
+    /* STYLIZACJA */
+    html, body, .container, main {
+        background-color: transparent !important;
+        font-family: 'Questrial', sans-serif !important;
+        color: white !important;
+    }
+
+    /* NAGŁÓWEK ARCADOWY */
+    .roulette-header {
+        font-weight: bold;
+        letter-spacing: 4px;
+        text-shadow: 0 0 20px var(--neon-green);
+        margin-bottom: 30px;
+    }
+
+    /* PASEK SALDA (Bliźniaczy do Kości) */
+    .balance-bar {
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(102, 255, 102, 0.3);
+        border-radius: 50px;
+        padding: 10px 30px;
+        max-width: 800px;
+        margin: 0 auto 40px;
+    }
+
+    /* SLIDER RULETKI */
+    .roulette-slider-viewport {
+        position: relative;
+        width: 100%;
+        max-width: 900px;
+        height: 140px;
+        margin: 0 auto 40px;
+        background: rgba(0, 0, 0, 0.6);
+        border: 3px solid var(--neon-green);
+        overflow: hidden;
+        border-radius: 20px;
+        box-shadow: 0 0 30px rgba(102, 255, 102, 0.2), inset 0 0 20px #000;
+    }
+
+    .slider-pointer {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 6px;
+        height: 100%;
+        background: var(--neon-yellow);
+        z-index: 10;
+        box-shadow: 0 0 20px var(--neon-yellow);
+        transform: translateX(-50%);
+    }
+
+    .slider-track {
+        display: flex;
+        position: absolute;
+        top: 20px;
+        left: 0;
+        height: 100px;
+        transition: transform 5s cubic-bezier(0.12, 0.8, 0.33, 1);
+        will-change: transform;
+    }
+
+    .slider-item {
+        flex: 0 0 80px;
+        height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        font-weight: bold;
+        color: white;
+        margin: 0 3px;
+        border-radius: 10px;
+        box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    .item-red { background: linear-gradient(135deg, #ff4d4d, #b30000); border: 1px solid #ff8080; }
+    .item-black { background: linear-gradient(135deg, #434343, #000000); border: 1px solid #666; }
+    .item-green { background: linear-gradient(135deg, #2ecc71, #1b5e20); border: 1px solid var(--neon-green); }
+
+    /* PANEL OBSTAWIANIA */
+    .betting-table {
+        background: rgba(26, 11, 46, 0.8) !important;
+        border: 2px solid transparent;
+        border-image: linear-gradient(45deg, var(--neon-green), var(--neon-blue)) 1;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 0 40px rgba(102, 255, 102, 0.1);
+    }
+
+    .num-grid-btn {
+        width: 55px;
+        height: 55px;
+        margin: 4px;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 1.2rem;
+        transition: 0.2s;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .num-grid-btn:hover {
+        transform: scale(1.1);
+        z-index: 2;
+        box-shadow: 0 0 15px white;
+    }
+
+    .btn-red { background: #dc3545; color: white; }
+    .btn-black { background: #212529; color: white; border: 1px solid #444; }
+    .btn-zero { background: var(--neon-green); color: black; box-shadow: 0 0 10px var(--neon-green); }
+
+    .bet-input-custom {
+        background: black !important;
+        border: 2px solid var(--neon-green) !important;
+        color: var(--neon-green) !important;
+        font-size: 1.8rem !important;
+        border-radius: 10px !important;
+        text-align: center;
+    }
+</style>
+
+<div class="container mt-4">
+    <h1 class="display-3 text-center fw-bold roulette-header">
+        <span>RULETKA</span>
+    </h1>
+
+    <div class="d-flex justify-content-between align-items-center balance-bar shadow-lg">
+        <h4 class="m-0">PORTFEL: <span class="text-neon-green">@balance.ToString("C")</span></h4>
+        <form asp-action="TopUp" method="post" class="d-flex gap-2">
+            <input type="number" name="amount" value="100" class="form-control bg-transparent text-white border-secondary" style="width: 100px; border-radius: 20px;" />
+            <button type="submit" class="btn btn-sm btn-outline-success fw-bold" style="border-radius: 20px;">DOŁADUJ</button>
+        </form>
+    </div>
+
+    <div class="roulette-slider-viewport">
+        <div class="slider-pointer"></div>
+        <div id="track" class="slider-track"></div>
+    </div>
+
+    <div id="resultArea" style="display: @(drawnNumber != -1 ? "none" : "block")" class="text-center mb-4">
+        @if (TempData["Result"] != null) {
+            <div class="animate-pop">
+                <h2 class="text-white">@TempData["Result"]</h2>
+                <game-result multiplier="@multiplier"></game-result>
+            </div>
+        }
+    </div>
+
+    <form asp-action="PlayRoulette" method="post" id="rouletteForm" class="mx-auto" style="max-width: 1000px;">
+        <div class="betting-table">
+            <div class="row mb-4 align-items-center">
+                <div class="col-md-6">
+                    <h4 class="text-uppercase" style="letter-spacing: 2px;">
+                        ZAKŁAD: <span id="displayBet" class="text-neon-yellow">WYBIERZ...</span>
+                    </h4>
+                </div>
+                <div class="col-md-6 d-flex align-items-center justify-content-end gap-3">
+                    <span class="text-white-50">KWOTA:</span>
+                    <input type="number" name="betAmount" value="100" min="10" class="form-control bet-input-custom shadow-none" style="width: 150px;" />
+                </div>
+            </div>
+
+            <input type="hidden" name="betType" id="betType" value="" />
+            <input type="hidden" name="betValue" id="betValue" value="" />
+
+            <div class="row g-3 mb-4">
+                <div class="col-6">
+                    <button type="button" class="btn btn-danger w-100 py-4 fw-bold fs-4 shadow" onclick="setBet('color', 'Red', 'CZERWONE')" style="border-radius: 15px; border: 3px solid #ff8080;">CZERWONE x2</button>
+                </div>
+                <div class="col-6">
+                    <button type="button" class="btn btn-dark w-100 py-4 fw-bold fs-4 shadow" onclick="setBet('color', 'Black', 'CZARNE')" style="border-radius: 15px; border: 3px solid #666;">CZARNE x2</button>
+                </div>
+            </div>
+
+            <div class="bg-black p-3 rounded-4 d-flex flex-wrap justify-content-center mb-4 shadow-inner" style="background: rgba(0,0,0,0.4) !important;">
+                <button type="button" class="num-grid-btn btn-zero" onclick="setBet('number', '0', 'NUMER 0')">0</button>
+                @for (int i = 1; i <= 36; i++) {
+                    var isRed = (new int[] {1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36}).Contains(i);
+                    var colorClass = isRed ? "btn-red" : "btn-black";
+                    <button type="button" class="num-grid-btn @colorClass" onclick="setBet('number', '@i', 'NUMER @i')">@i</button>
+                }
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn-saucer w-100 py-3 fs-3">POSTAW ZAKŁAD</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const track = document.getElementById('track');
+    const numbers = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+    const redNumbers = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+
+    function getColorClass(n) {
+        if (n === 0) return 'item-green';
+        return redNumbers.includes(n) ? 'item-red' : 'item-black';
+    }
+
+    // Generowanie taśmy
+    let html = '';
+    for (let i = 0; i < 15; i++) {
+        numbers.forEach(n => {
+            html += `<div class="slider-item ${getColorClass(n)}">${n}</div>`;
+        });
+    }
+    track.innerHTML = html;
+
+    function setBet(type, value, label) {
+        document.getElementById('betType').value = type;
+        document.getElementById('betValue').value = value;
+        document.getElementById('displayBet').innerText = label;
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.innerHTML = "GRAJ NA: " + label;
+        submitBtn.style.boxShadow = "0 0 30px var(--neon-green)";
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const drawnNumber = @drawnNumber;
+        if (drawnNumber !== -1) {
+            const itemWidth = 86; // 80px + margins
+            const viewportWidth = document.querySelector('.roulette-slider-viewport').offsetWidth;
+            const targetIndex = (numbers.length * 10) + numbers.indexOf(drawnNumber);
+            const centerOffset = (viewportWidth / 2) - (itemWidth / 2);
+            const totalTranslate = (targetIndex * itemWidth) - centerOffset;
+            const jitter = Math.floor(Math.random() * 40) - 20;
+
+            setTimeout(() => {
+                track.style.transform = `translateX(-${totalTranslate + jitter}px)`;
+            }, 100);
+
+            setTimeout(() => {
+                document.getElementById('resultArea').style.display = 'block';
+                document.getElementById('resultArea').classList.add('animate-pop');
+            }, 5100);
+        }
+    });
+</script>

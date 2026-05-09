@@ -1,0 +1,31 @@
+@model CasinoApp.Models.Player
+@{
+    Layout = "_CasinoLayout";
+    ViewData["Title"] = "Szczegóły Gracza";
+}
+
+<div class="container mt-5">
+    <div class="card-saucer p-5 animate-pop mx-auto" style="max-width: 700px;">
+        <h2 class="text-neon-blue fw-bold mb-4 text-uppercase">Szczegóły Profilu</h2>
+
+        <div class="row mb-4 border-bottom border-secondary pb-3">
+            <div class="col-sm-4 text-white-50">IDENTYFIKATOR (ID)</div>
+            <div class="col-sm-8 text-white fw-bold">#@Model.Id</div>
+        </div>
+
+        <div class="row mb-4 border-bottom border-secondary pb-3">
+            <div class="col-sm-4 text-white-50">NICKNAME</div>
+            <div class="col-sm-8 text-neon-yellow h4 fw-bold">@Model.Nickname</div>
+        </div>
+
+        <div class="row mb-5 border-bottom border-secondary pb-3">
+            <div class="col-sm-4 text-white-50">AKTUALNE SALDO</div>
+            <div class="col-sm-8 text-neon-green h3 fw-bold">@Model.Balance.ToString("C")</div>
+        </div>
+
+        <div class="d-flex gap-3">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-saucer w-100 text-center py-2 text-decoration-none">EDYTUJ</a>
+            <a asp-action="Index" class="btn btn-outline-info w-100 py-2 fw-bold">POWRÓT DO LISTY</a>
+        </div>
+    </div>
+</div>

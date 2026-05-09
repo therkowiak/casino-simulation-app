@@ -1,0 +1,27 @@
+@model CasinoApp.Models.Player
+@{
+    Layout = "_CasinoLayout";
+    ViewData["Title"] = "Edycja Gracza";
+}
+
+<div class="container mt-5">
+    <div class="card-saucer p-5 animate-pop mx-auto" style="max-width: 600px;">
+        <h2 class="text-neon-pink fw-bold mb-4">EDYTUJ PROFIL: @Model.Nickname</h2>
+
+        <form asp-action="Edit">
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-4">
+                <label class="text-white-50 small">EMAIL</label>
+                <input asp-for="Nickname" class="form-control bg-black text-white border-info shadow-none" />
+            </div>
+            <div class="mb-4">
+                <label class="text-white-50 small">SALDO (PLN)</label>
+                <input asp-for="Balance" class="form-control bg-black text-neon-green border-success shadow-none fw-bold" />
+            </div>
+            <div class="d-flex gap-3">
+                <button type="submit" class="btn-saucer w-100 py-2">ZAPISZ ZMIANY</button>
+                <a asp-action="Index" class="btn btn-outline-secondary w-100 py-2">ANULUJ</a>
+            </div>
+        </form>
+    </div>
+</div>

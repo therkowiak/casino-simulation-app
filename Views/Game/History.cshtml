@@ -1,0 +1,114 @@
+@model IEnumerable<CasinoApp.Models.Bet>
+@{
+    Layout = "_CasinoLayout";
+    ViewData["Title"] = "Historia Zakładów";
+}
+
+<style>
+    
+    html, body, .container, main {
+        background-color: var(--deep-purple) !important;
+        font-family: 'Questrial', sans-serif !important;
+        color: white !important;
+    }
+
+   
+    .table {
+        color: white !important;
+        font-family: 'Questrial', sans-serif !important;
+        background: transparent !important;
+    }
+
+    .table-saucer-wrap {
+        background-color: rgba(26, 11, 46, 0.8) !important;
+        backdrop-filter: blur(12px);
+        border: 2px solid transparent;
+        border-image: var(--saucer-gradient) 1;
+        border-radius: 15px;
+        box-shadow: 0 0 25px rgba(255, 93, 247, 0.2);
+        overflow: hidden;
+    }
+
+    .table thead {
+        border-bottom: 2px solid var(--neon-pink);
+    }
+
+    /* Neonowe kolory dla wyników */
+    .result-win { color: var(--neon-green) !important; text-shadow: 0 0 10px var(--neon-green); }
+    .result-loss { color: var(--neon-pink) !important; text-shadow: 0 0 10px var(--neon-pink); opacity: 0.9; }
+    .result-neutral { color: var(--neon-blue) !important; }
+
+    .btn-outline-saucer {
+        border: 2px solid var(--neon-blue);
+        color: var(--neon-blue);
+        border-radius: 50px;
+        padding: 8px 25px;
+        text-decoration: none;
+        transition: 0.3s;
+        font-weight: bold;
+    }
+
+    .btn-outline-saucer:hover {
+        background: var(--neon-blue);
+        color: #000;
+        box-shadow: 0 0 15px var(--neon-blue);
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 animate-pop">
+        <h2 class="text-neon-yellow fw-bold m-0">📜 TWOJA HISTORIA GIER</h2>
+        <a asp-controller="Home" asp-action="Index" class="btn-outline-saucer">POWRÓT DO MENU</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="card-saucer p-5 text-center animate-pop">
+            <h4 class="text-white-50 mb-4">Nie masz jeszcze żadnych zakładów. Czas spróbować szczęścia!</h4>
+            <a asp-action="Dice" class="btn-saucer text-decoration-none">ZAGRAJ TERAZ</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-saucer-wrap animate-pop">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr class="text-neon-yellow text-uppercase">
+                            <th class="ps-4">GRA</th>
+                            <th>STAWKA</th>
+                            <th>STATUS</th>
+                            <th>MNOŻNIK</th>
+                            <th class="text-end pe-4">WYNIK NETTO</th>
+                        </tr>
+                    </thead>
+                    <tbody class="align-middle">
+                        @foreach (var bet in Model)
+                        {
+                            decimal winAmount = bet.Amount * (decimal)bet.Multiplier;
+                            decimal netResult = winAmount - bet.Amount;
+                            
+                            string resultClass = netResult > 0 ? "result-win" : (netResult < 0 ? "result-loss" : "result-neutral");
+                            string sign = netResult > 0 ? "+" : "";
+
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                <td class="ps-4 fw-bold text-neon-blue">@bet.GameType.ToUpper()</td>
+                                <td>@bet.Amount.ToString("C")</td>
+                                <td>
+                                    <game-result multiplier="@bet.Multiplier"></game-result>
+                                </td>
+                                <td class="fw-bold">x @bet.Multiplier.ToString("F2")</td>
+                                <td class="text-end pe-4 @resultClass fw-bold" style="font-size: 1.1rem;">
+                                    @sign @netResult.ToString("C")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <p class="text-white-50 small">Ostatnie 20 zarejestrowanych aktywności w systemie Chocobo Golden Casino</p>
+        </div>
+    }
+</div>

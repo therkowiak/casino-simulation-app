@@ -1,0 +1,31 @@
+# Skompilowane pliki binarne i foldery tymczasowe (Build)
+[Bb]in/
+[Oo]bj/
+
+# Lokalne pliki bazy danych SQLite
+*.db
+*.db-shm
+*.db-wal
+casino.db
+casino.db-shm
+casino.db-wal
+
+# Pliki konfiguracyjne środowiska deweloperskiego (IDE)
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.sln.docstates
+
+# Narzędzia i pamięć podręczna .NET
+.net/
+.nuget/
+
+# Zmienne środowiskowe i sekrety
+.env
+appsettings.Development.json
+
+# Pliki systemowe (Mac/Windows)
+.DS_Store
+Thumbs.db

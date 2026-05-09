@@ -1,0 +1,257 @@
+@{
+    Layout = "_CasinoLayout";
+    var mStr = TempData["Multiplier"]?.ToString();
+    double multiplier = 0;
+    if (!string.IsNullOrEmpty(mStr)) double.TryParse(mStr, out multiplier);
+    decimal balance = ViewBag.Balance ?? 0m;
+
+    // Odbieramy siatkę 3x3
+    string grid = TempData["SlotGrid"]?.ToString() ?? " ";
+    var lastBetAmount = TempData["LastBetAmount"]?.ToString() ?? "50";
+}
+
+<style>
+    /* STYLIZACJA */
+    html,
+    body,
+    .container,
+    main {
+        background-color: transparent !important;
+        font-family: 'Questrial', sans-serif !important;
+        color: white !important;
+    }
+
+    /* KONTENER MASZYNY */
+    .slot-machine-container {
+        background: rgba(26, 11, 46, 0.8) !important;
+        backdrop-filter: blur(12px);
+        border: 3px solid transparent;
+        border-image: var(--saucer-gradient) 1;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 0 40px rgba(255, 93, 247, 0.2);
+    }
+
+    /* SIATKA I BĘBNY */
+    .slot-window {
+        display: flex;
+        gap: 15px;
+        background: rgba(0, 0, 0, 0.6);
+        padding: 15px;
+        border-radius: 15px;
+        overflow: hidden;
+        /* Kluczowe: ukrywamy taśmę poza oknem */
+        height: 440px;
+        /* 3 rzędy po 140px + gapy */
+        box-shadow: inset 0 0 30px #000;
+    }
+
+    .reel-column {
+        flex: 1;
+        position: relative;
+        height: 100%;
+    }
+
+    .reel-track {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        position: absolute;
+        top: 0;
+        width: 100%;
+        /* Płynny start i "uderzenie" na końcu */
+        transition: transform 3s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+        will-change: transform;
+    }
+
+    /* STYL SYMBOLU */
+    .slot-cell {
+        background: rgba(255, 255, 255, 0.05);
+        height: 140px;
+        min-height: 140px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 5rem;
+        font-weight: 900;
+        color: #fff;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+    }
+
+    .slot-wild {
+        color: var(--neon-blue);
+        text-shadow: 0 0 25px var(--neon-blue);
+        border-color: var(--neon-blue);
+    }
+
+    .slot-seven {
+        color: var(--neon-pink);
+        text-shadow: 0 0 25px var(--neon-pink);
+        border-color: var(--neon-pink);
+    }
+
+    .bet-input-custom {
+        background: black !important;
+        border: 2px solid var(--neon-pink) !important;
+        color: var(--neon-pink) !important;
+        font-size: 2rem !important;
+        text-align: center;
+    }
+</style>
+
+<div class="container mt-4">
+    <h1 class="display-3 text-center fw-bold mb-5">
+        <span class="text-neon-pink"></span> <span class="text-neon-blue">SLOTY</span>
+    </h1>
+
+    <div class="card-saucer d-flex justify-content-between align-items-center px-4 py-2 rounded-pill border border-info border-opacity-25 animate-pop shadow-lg">
+    <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-wallet2 text-info"></i>
+        <h5 class="m-0 fw-bold">PORTFEL: <span class="text-neon-green" style="text-shadow: 0 0 10px #39ff14;">@balance.ToString("C")</span></h5>
+    </div>
+
+    <form asp-action="TopUp" method="post" class="input-group input-group-sm w-auto">
+        <input type="number" name="amount" value="100" class="form-control bg-black text-white border-info rounded-start-pill text-center px-3" style="width: 80px;" />
+        <button type="submit" class="btn btn-info rounded-end-pill fw-bold px-3">DOŁADUJ</button>
+    </form>
+</div>
+
+    <div class="row justify-content-center g-4">
+        <div class="col-lg-8">
+            <div class="slot-machine-container animate-pop">
+                <div class="slot-window mb-4" id="slotWindow">
+                    @for (int col = 0; col < 3; col++)
+                    {
+                        <div class="reel-column">
+                            <div class="reel-track" id="reel-@col">
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <form asp-action="PlaySlots" method="post" id="spinForm">
+                    <div class="row g-0 align-items-center rounded-4 overflow-hidden"
+                        style="border: 2px solid var(--neon-pink);">
+                        <div class="col-4 bg-dark text-neon-pink fw-bold py-3 h4 mb-0 text-center">STAWKA</div>
+                        <div class="col-4">
+                            <input type="number" name="betAmount" value="@lastBetAmount" min="10"
+                                class="form-control bet-input-custom shadow-none py-3" />
+                        </div>
+                        <div class="col-4">
+                            <button type="submit" class="btn-saucer w-100 py-3 fs-2 rounded-0">KRĘĆ!</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div id="resultArea" style="display: none;" class="mt-4 text-center animate-pop">
+                <h1 class="text-white fw-bold">@TempData["Result"]</h1>
+                <game-result multiplier="@multiplier"></game-result>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card-saucer p-4 h-100" style="border-image: none; border: 1px solid rgba(255,255,255,0.1);">
+                <h4 class="text-neon-pink text-center fw-bold mb-3">WYPŁATY</h4>
+                <div class="table-responsive small">
+                    <table class="table table-dark text-center">
+                        <tr style="color: var(--neon-yellow);">
+                            <td>W-W-W</td>
+                            <td>x20</td>
+                        </tr>
+                        <tr style="color: var(--neon-pink);">
+                            <td>7-7-7</td>
+                            <td>x15</td>
+                        </tr>
+                        <tr>
+                            <td>9 — 9 — 9</td>
+                            <td><span class="multiplier-tag">x 6</span></td>
+                        </tr>
+                        <tr>
+                            <td>8 — 8 — 8</td>
+                            <td><span class="multiplier-tag">x 5.5</span></td>
+                        </tr>
+                        <tr>
+                            <td>6 — 6 — 6</td>
+                            <td><span class="multiplier-tag">x 4.5</span></td>
+                        </tr>
+                        <tr>
+                            <td>5 — 5 — 5</td>
+                            <td><span class="multiplier-tag">x 4</span></td>
+                        </tr>
+                        <tr>
+                            <td>4 — 4 — 4</td>
+                            <td><span class="multiplier-tag">x 3.5</span></td>
+                        </tr>
+                        <tr>
+                            <td>3 — 3 — 3</td>
+                            <td><span class="multiplier-tag">x 3</span></td>
+                        </tr>
+                        <tr>
+                            <td>2 — 2 — 2</td>
+                            <td><span class="multiplier-tag">x 2.5</span></td>
+                        </tr>
+                        <tr>
+                            <td>1 — 1 — 1</td>
+                            <td><span class="multiplier-tag">x 2</span></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const gridData = "@grid"; // np. "123456789"
+        const isSpinning = gridData.trim() !== "";
+
+        const symbols = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+
+        function getCellHtml(symbol) {
+            let cssClass = symbol === "0" ? "slot-wild" : (symbol === "7" ? "slot-seven" : "");
+            let text = symbol === "0" ? "W" : symbol;
+            return `<div class="slot-cell ${cssClass}">${text}</div>`;
+        }
+
+        for (let col = 0; col < 3; col++) {
+            const track = document.getElementById(`reel-${col}`);
+            let trackHtml = '';
+
+            // Pobieramy docelowe symbole dla kolumny
+            const finalSymbols = [gridData[col], gridData[col + 3], gridData[col + 6]];
+
+            // Generujemy taśmę symboli nad wynikiem
+            for (let i = 0; i < 30; i++) {
+                // FIX: .length zamiast .Length rozwiązuje problem undefined
+                let randomSym = symbols[Math.floor(Math.random() * symbols.length)];
+                trackHtml += getCellHtml(randomSym);
+            }
+
+            // 3. Dodajemy na końcu prawdziwy wynik
+            finalSymbols.forEach(s => trackHtml += getCellHtml(s));
+
+            track.innerHTML = trackHtml;
+
+            if (isSpinning) {
+                // Obliczamy przesunięcie (wysokość taśmy minus wysokość okna)
+                const cellHeight = 150; // 140px + 10px gap
+                const offset = (track.children.length - 3) * cellHeight;
+
+                setTimeout(() => {
+                    track.style.transition = `transform ${2 + col * 0.5}s cubic-bezier(0.45, 0.05, 0.55, 0.95)`;
+                    track.style.transform = `translateY(-${offset}px)`;
+                }, 100);
+            }
+        }
+
+        if (isSpinning) {
+            setTimeout(() => {
+                document.getElementById('resultArea').style.display = 'block';
+            }, 3500);
+        }
+    });
+</script>

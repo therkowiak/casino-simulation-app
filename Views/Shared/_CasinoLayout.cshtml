@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chocobo Golden Casino - @ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* PALETA */
+            --neon-pink: #ff5df7;
+            /* Intensywny róż */
+            --neon-blue: #5ee7ff;
+            /* Elektryczny błękit */
+            --neon-green: #66ff66;
+            /* Limonka */
+            --neon-yellow: #ffd700;
+            /* Złoty/Żółty akcent */
+            --deep-purple: #180f25;
+            /* Głębsza baza tła */
+
+            /* Gradienty */
+            --bg-gradient: linear-gradient(135deg, #1d122c 0%, #40176b 50%, #0a041a 100%);
+            --saucer-gradient: linear-gradient(45deg, var(--neon-pink), var(--neon-blue));
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            /* FIX: Zmniejszony zasięg gradientu z 99% na 40% i niższa przezroczystość, żeby nie było biało */
+
+            background-attachment: fixed;
+        }
+
+        /* Karty - Szklany, ciemny efekt */
+        .card-saucer {
+            background-color: rgba(26, 11, 46, 0.75) !important;
+            backdrop-filter: blur(12px);
+            border: 2px solid transparent;
+            border-image: var(--saucer-gradient) 1;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(255, 93, 247, 0.2), inset 0 0 20px rgba(94, 231, 255, 0.1);
+            transition: all 0.3s ease-in-out;
+        }
+
+        .card-saucer:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 0 40px rgba(255, 93, 247, 0.4), inset 0 0 30px rgba(94, 231, 255, 0.2);
+        }
+
+        /* Nagłówki - Twoja czcionka Orbitron */
+        h1,
+        h2,
+        h3,
+        .navbar-brand,
+        .display-1,
+        .btn-saucer {
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* === NEONY === */
+        .text-neon-pink {
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px rgba(255, 93, 247, 0.6);
+        }
+
+        .text-neon-blue {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px rgba(94, 231, 255, 0.6);
+        }
+
+        .text-neon-yellow {
+            color: var(--neon-yellow);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+        }
+
+        /* Przyciski */
+        .btn-saucer {
+            background-image: var(--saucer-gradient);
+            color: #1a0b2e !important;
+            font-weight: 900;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            box-shadow: 0 0 15px var(--neon-pink);
+            transition: all 0.3s ease;
+        }
+
+        .btn-saucer:hover {
+            background-image: linear-gradient(45deg, var(--neon-blue), var(--neon-pink));
+            color: white !important;
+            box-shadow: 0 0 30px var(--neon-blue);
+        }
+
+        /* Navbar - ciemniejszy i z blurem */
+        .navbar {
+            background: rgba(0, 0, 0, 0.5) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(94, 231, 255, 0.2);
+        }
+
+        .navbar-dark .navbar-nav .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            transition: color 0.3s;
+        }
+
+        .navbar-dark .navbar-nav .nav-link:hover {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        /* Wymuszenie jasności dla tekstów w navbarze po prawej stronie */
+        .navbar-nav .nav-link {
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+            opacity: 1 !important;
+            /* Pozbywamy się przezroczystości Bootstrapa */
+        }
+
+        /* Styl dla przycisku wyloguj, */
+        .nav-link.btn-link:hover {
+            text-shadow: 0 0 10px var(--neon-pink) !important;
+            background: transparent !important;
+        }
+
+        /* Poprawka dla tabeli, żeby nie miała białego tła */
+        .table-dark {
+            --bs-table-bg: transparent !important;
+            background-color: transparent !important;
+        }
+        /* Kontener gry - "Szklana" karta */
+    .game-board {
+        background: rgba(26, 11, 46, 0.8) !important;
+        backdrop-filter: blur(15px);
+        border: 2px solid transparent;
+        border-image: var(--saucer-gradient) 1;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 0 30px rgba(255, 93, 247, 0.15);
+    }
+
+    /* Wyświetlacz wyniku (np. wylosowana liczba) */
+    .game-result-display {
+        font-family: 'Questrial', sans-serif !important;
+        font-size: 5rem;
+        font-weight: bold;
+        color: var(--neon-yellow);
+        text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        margin: 20px 0;
+    }
+
+    /* Stylowanie pól wprowadzania kwoty (Bet Input) */
+    .bet-input {
+        background: rgba(0, 0, 0, 0.5) !important;
+        border: 1px solid var(--neon-blue) !important;
+        color: var(--neon-blue) !important;
+        font-family: 'Questrial', sans-serif !important;
+        font-size: 1.5rem;
+        text-align: center;
+        border-radius: 10px;
+        transition: 0.3s;
+    }
+
+    .bet-input:focus {
+        box-shadow: 0 0 15px var(--neon-blue);
+        outline: none;
+    }
+
+    /*do formularza */
+    .game-label {
+        font-family: 'Questrial', sans-serif !important;
+        text-transform: uppercase;
+        color: white;
+        letter-spacing: 2px;
+        font-size: 0.9rem;
+
+    
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-dark mb-3">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/logo.png" alt="Logo" onerror="this.style.display='none'"
+                        style="height: 50px; width: auto; margin-right: 15px; filter: drop-shadow(0 0 5px var(--neon-yellow));" />
+
+                    <span class="fw-bold" style="font-size: 1.4rem;">
+                        <span class="text-neon-pink">CHOCOBO</span>
+                        <span class="text-neon-yellow">GOLDEN</span>
+                        <span class="text-neon-blue">CASINO</span>
+                    </span>
+                </a>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        @using Microsoft.AspNetCore.Identity
+                        @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-neon-yellow" asp-controller="Users" asp-action="Index">ZARZĄDZANIE
+                                    KONTAMI</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-neon-yellow" asp-controller="Players" asp-action="Index">PANEL
+                                    GRACZY</a>
+                            </li>
+                        }
+                        <li class="nav-item"><a class="nav-link" asp-controller="Game" asp-action="Dice">🎲 KOŚCI</a>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Game" asp-action="Slots">🎰 SLOTY</a>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Game" asp-action="Roulette">🛞
+                                RULETKA</a></li>
+                        <li class="nav-item"><a class="nav-link text-neon-pink" asp-controller="Game"
+                                asp-action="History">📜 HISTORIA</a></li>
+                    </ul>
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

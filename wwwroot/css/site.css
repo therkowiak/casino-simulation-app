@@ -1,0 +1,44 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+/* Ukrywa link "Personal data" w menu bocznym Identity */
+#nav-personal-data {
+    display: none !important;
+}
+
+/* Ukrywa całą sekcję zarządzania danymi, jeśli ktoś wejdzie tam linkiem */
+#personal-data {
+    display: none !important;
+}
+
+/* Ukrywa drugą kolumnę (tę z logowaniem zewnętrznym) na stronie logowania */
+.account-login-container .col-md-6:last-child, 
+#external-account,
+section:has(h3:contains("another service")) {
+    display: none !important;
+}
+
+/* Jeśli powyższe nie zadziała, to celujemy bezpośrednio w strukturę Identity */
+div.row div.col-md-6.col-md-offset-2 {
+    display: none !important;
+}

@@ -1,0 +1,52 @@
+@page
+@model ChocoboCasino.Areas.Identity.Pages.Account.LoginModel
+
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<div class="container" style="margin-top: 5rem;">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card bg-dark text-white" style="border: 2px solid rgba(255, 93, 247, 0.2); background-color: #1a0a2a !important; box-shadow: 0 0 20px rgba(255, 93, 247, 0.2);">
+                <div class="card-body p-5">
+                    <h2><span class="text-neon-pink" style="font-weight: bold; letter-spacing: 2px;">WITAJ PONOWNIE!</span></h2>
+                    
+                    <form id="account" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Email" class="form-control text-black" placeholder="name@example.com" />
+                            <label asp-for="Input.Email">Email</label>
+                            <span asp-validation-for="Input.Email" class="text-black"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Password" class="form-control text-black" placeholder="password" />
+                            <label asp-for="Input.Password">Password</label>
+                            <span asp-validation-for="Input.Password" class="text-black"></span>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <label asp-for="Input.RememberMe" class="form-check-label">
+                                <input class="form-check-input" asp-for="Input.RememberMe" />
+                                @Html.DisplayNameFor(m => m.Input.RememberMe)
+                            </label>
+                        </div>
+
+                        <button id="login-submit" type="submit" class="btn btn-lg w-100 mb-3" style="background-color: rgba(255, 93, 247, 0.2); color: rgba(255, 255, 255, 1); border: none;">Zaloguj się</button>
+
+                        <div class="text-center">
+                            <p><a id="forgot-password" asp-page="./ForgotPassword" class="text-info">Zapomniałeś hasła?</a></p>
+                            <p><a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="text-info">Nie masz konta? Zarejestruj się!</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

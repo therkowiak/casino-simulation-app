@@ -1,0 +1,48 @@
+@{
+    Layout = "_CasinoLayout";
+}
+
+<div class="container text-center mt-5">
+    <div class="mb-5 animate-pop">
+        <h1 class="display-3 fw-bold text-white">WITAJ W <br/>
+        <img src="~/images/logo.png" alt="Logo" onerror="this.style.display='none'"
+                        style="height: 150px; width: auto; margin-right: 5px; filter: drop-shadow(0 0 5px var(--neon-yellow));" />
+            <span class="text-neon-pink">CHOCOBO </span><span class="text-neon-yellow">GOLDEN</span> <span class="text-neon-blue">CASINO</span>
+            <img src="~/images/logo.png" alt="Logo" onerror="this.style.display='none'"
+                        style="height: 150px; width: auto; margin-right: 0px; filter: drop-shadow(0 0 5px var(--neon-yellow));" />
+        </h1>
+        
+        <p class="lead text-white-50" style="font-family: 'Montserrat'"></p>
+    </div>
+
+    <div class="row g-5 justify-content-center">
+        <div class="col-md-4">
+            <a asp-controller="Game" asp-action="Dice" class="card-saucer p-5 text-decoration-none d-block h-100">
+                <div class="display-1 mb-4" style="text-shadow: 0 0 30px var(--neon-blue);">🎲</div>
+                <h3 class="text-neon-blue mb-4">KOŚCI</h3>
+                <p class="text-white-50 mb-4">Rzuć kostką i podwój swoje saldo!</p>
+                <div class="btn-saucer">GRAJ TERAZ</div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a asp-controller="Game" asp-action="Slots" class="card-saucer p-5 text-decoration-none d-block h-100">
+                <div class="display-1 mb-4" style="text-shadow: 0 0 30px var(--neon-pink);">🎰</div>
+                <h3 class="text-neon-pink mb-4">SLOTY</h3>
+                <p class="text-white-50 mb-4">Spróbuj szczęścia i graj o jackpot!</p>
+                <div class="btn-saucer">GRAJ TERAZ</div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a asp-controller="Game" asp-action="Roulette" class="card-saucer p-5 text-decoration-none d-block h-100">
+                <div class="display-1 mb-4" style="text-shadow: 0 0 30px var(--neon-green);">🛞</div>
+                <h3 class="text-neon-green mb-4">RULETKA</h3>
+                <p class="text-white-50 mb-4">Mnożnik nawet do x36!</p>
+                <div class="btn-saucer">GRAJ TERAZ</div>
+            </a>
+        </div>
+    </div>
+     <div class="row mt-5 justify-content-center g-4">
+        
+        
+    </div>
+</div>
